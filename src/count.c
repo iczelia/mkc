@@ -819,7 +819,7 @@ static u64 spool_build(int argc, char ** argv, int first, u64 memory,
   assembly as;
   u128 sum = 0;
   rank32 = M <= 16;
-  if (rank32) seed_init(M);
+  if (rank32) seed_table(M, seed_tab);
 #ifdef HAVE_AVX2
   scan_simd = rank32 && mkc_simd_avx2();
 #endif

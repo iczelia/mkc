@@ -24,8 +24,8 @@ AM_CPPFLAGS = -I$(top_builddir) -I$(top_srcdir)/src $(MKC_DEPS_CPPFLAGS) \
 bin_PROGRAMS = mkc
 include_HEADERS = src/mkc.h
 
-MKC_PARTS = src/assemble.c src/input.c src/seed.c \
-  src/parse.c src/direct.c src/split.c src/count.c
+MKC_PARTS = src/assemble.c src/input.c src/parse.c \
+  src/direct.c src/split.c src/count.c
 
 noinst_HEADERS = \
   src/common.h src/cpu.h src/os.h src/sort.h \

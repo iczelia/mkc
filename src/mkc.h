@@ -1513,10 +1513,12 @@ static inline int mkc_open_with(mkc_index * db, const char * path,
   return -1;
 }
 
+/* Allow a resident large-page copy when the memory heuristic permits it. */
 static inline int mkc_open(mkc_index * db, const char * path) {
   return mkc_open_with(db, path, 1);
 }
 
+/* Always use a read-only file mapping. Pages are faulted in on access. */
 static inline int mkc_open_mapped(mkc_index * db, const char * path) {
   return mkc_open_with(db, path, 0);
 }

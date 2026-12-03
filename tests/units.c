@@ -18,6 +18,9 @@
 #include <sys/stat.h>
 #include "sort.h"
 #include "spool.h"
+#include "seed.h"
+#include "simd.h"
+#include "cpu.h"
 
 static u64 s = 88172645463325252ull;
 
@@ -225,7 +228,47 @@ static void codec(void) {
   puts("PASS codec");
 }
 
+static void seeds(void) {
+  static u8 seq[4200], tier[4200];
+  static u8 tab[256];
+  static u32 got[4200];
+  sz counts[] = { 1, 7, 8, 15, 16, 513, 1031, 4096 }, n, i, j;
+  u32 m, pat, k, per[8], want, simd = 0, x;
+  u64 f, r, c;
+#ifdef HAVE_AVX2
+  simd = (u32) mkc_simd_avx2();
+#endif
+  for (m = 1; m <= 16; m++)
+    for (pat = 0; pat < 9; pat++)
+      Fj(ARRAY_LEN(counts),
+        n = counts[j];
+        Fk(8, per[k] = (u32) (rnd() & 3));
+        Fi(n + m - 1,
+          x = (u32) (rnd() & 3);
+          seq[i] = (u8) (pat == 0 ? x : pat == 1 ? (x & 1) * 3
+                         : pat == 2 ? 0
+                         : rnd() % 50 ? per[i % (pat - 2)] : x));
+        seed_table(m, tab);
+        seed_tiers(seq + m - 1, n, m, tab, tier);
+#ifdef HAVE_AVX2
+        if (simd) scan_ranks_avx2(seq + m - 1, n, m, got);
+#endif
+        Fi(n,
+          f = 0;  r = 0;
+          Fk(m, x = seq[i + k];
+                f = f << 2 | x;  r |= (u64) (3 - x) << (2 * k));
+          c = f < r ? f : r;
+          want = seed_order((u32) c, m);
+          CHECK(seed_tier((u32) f, m) == seed_tier((u32) r, m),
+                "m=%u strand tier", m);
+          CHECK(((seed_rank((u32) c) >> 2) | (u32) tier[i] << 30) == want,
+                "m=%u pattern=%u n=%zu i=%zu scalar tier", m, pat, n, i);
+          CHECK(!simd || got[i] == want,
+                "m=%u pattern=%u n=%zu i=%zu avx2 rank", m, pat, n, i)));
+  printf("PASS seeds (%s)\n", simd ? "scalar, avx2" : "scalar");
+}
+
 int main(void) {
-  codes();  division();  probes();  sorting();  codec();
+  codes();  division();  probes();  sorting();  codec();  seeds();
   return 0;
 }

@@ -42,6 +42,7 @@ static bin_file bin_files[MAX_BINS];
 static mkc_mutex bin_locks[MAX_BINS];
 static producer * producers;
 static int rank32;
+static u8 seed_tab[256];
 
 static void bin_write(bin_file * b, const u8 * p, sz n) {
   if (os_pwrite_all(b->f, p, n, b->off))
@@ -168,13 +169,17 @@ static INLINE void scan_segment_k(scanner * s, const u8 * p, sz n,
     sz end = n - at < SCAN_TILE ? n : at + SCAN_TILE, count = end - at,
        total = halo + count, i, j, b, t;
     u32 keep;
+    u8 tier[SCAN_TILE];
+    if (rank32) seed_tiers(p + at, count, M, seed_tab, tier);
     Fi(count,
       u32 c = p[at + i];
       u64 seed;
       mf = ((mf << 2) | c) & mmask;
       mr = (mr >> 2) | ((u64) (3 - c) << (2 * M - 2));
       seed = mf < mr ? mf : mr;
-      rank[halo + i] = rank32 ? seed_order((u32) seed) : mkc_mix(seed));
+      rank[halo + i] = rank32 ? (seed_rank((u32) seed) >> 2)
+                                | (u64) tier[i] << 30
+                              : mkc_mix(seed));
     for (b = 0; b < total; b += w) {
       sz e = b + w < total ? b + w : total;
       u64 m = UINT64_MAX;

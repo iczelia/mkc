@@ -67,7 +67,6 @@ static mkc_pool * pool, * scan_pool;
 
 #include "seed.h"
 #include "simd.h"
-#include "seed.c"
 #include "parse.c"
 #include "direct.c"
 #include "split.c"
