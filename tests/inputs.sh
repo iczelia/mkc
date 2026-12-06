@@ -15,4 +15,3 @@
 
 test -n "$PYTHON" || exit 77
 "$PYTHON" "$srcdir/tests/inputs.py" "$MKC" "$MKC_PACK" || exit 1
-"$PYTHON" "$srcdir/tests/inputs.py" "$MKC_SMALL" "$MKC_PACK" small || exit 1

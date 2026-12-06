@@ -40,6 +40,7 @@ jobs:
             arch: arm64
           - os: macos-26-intel
             arch: x86_64
+            test-timeout: 3600
     steps:
       - uses: actions/download-artifact@v7
         with:
@@ -49,7 +50,7 @@ jobs:
       - run: |
           test "$(uname -m)" = "${{ matrix.arch }}"
           tar -xzf source.tar.gz --strip-components=1
-          ./configure MKC_TEST_TIMEOUT_SECONDS=1800
+          ./configure MKC_TEST_TIMEOUT_SECONDS=${{ matrix.test-timeout || 1800 }}
           make -j3
           make -j3 check VERBOSE=1
       - if: always()

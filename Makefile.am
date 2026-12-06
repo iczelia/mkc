@@ -112,8 +112,8 @@ EXTRA_tests_mkc_hash_packed_DEPENDENCIES = $(MKC_DEPS_STAMP)
 examples_query_SOURCES = examples/query.c
 examples_batch_SOURCES = examples/batch.c
 
-TESTS = tests/units tests/exact.sh tests/stash.sh tests/fastq.sh \
-        tests/fasta.sh tests/inputs.sh
+TESTS = tests/units tests/inputs-small.sh tests/exact.sh tests/stash.sh \
+        tests/fastq.sh tests/fasta.sh tests/inputs.sh
 
 test-programs: $(check_PROGRAMS)
 
@@ -146,7 +146,7 @@ AM_TESTS_ENVIRONMENT = \
 EXTRA_DIST = \
   bootstrap build-aux/version.sh README COPYING $(MKC_PARTS) \
   deps/build.sh tests/exact.sh tests/stash.sh tests/fastq.sh tests/fasta.sh \
-  tests/inputs.sh tests/layouts.sh tests/exact.py tests/stash.py \
+  tests/inputs.sh tests/inputs-small.sh tests/layouts.sh tests/exact.py tests/stash.py \
   tests/fastq.py tests/fasta.py tests/inputs.py tests/python.py \
   python/mkc/__init__.py python/mkc/_mkc.c setup.py pyproject.toml MANIFEST.in
 
